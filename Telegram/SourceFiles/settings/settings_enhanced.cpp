@@ -34,6 +34,7 @@ https://github.com/TDesktop-x64/tdesktop/blob/dev/LEGAL
 #include "storage/localstorage.h"
 #include "data/data_session.h"
 #include "main/main_session.h"
+#include "main/main_domain.h"
 #include "layout/layout_item_base.h"
 #include "facades.h"
 #include "styles/style_settings.h"
@@ -609,6 +610,21 @@ namespace Settings {
 		}) | rpl::on_next([=](bool enabled) {
 			SetEnhancedValue("hide_stories", enabled);
 			EnhancedSettings::Write();
+		}, container->lifetime());
+
+		AddButtonWithIcon(
+				container,
+				tr::lng_settings_exclude_archived_unread(),
+				st::settingsButtonNoIcon
+		)->toggleOn(
+				rpl::single(GetEnhancedBool("exclude_archived_unread"))
+		)->toggledValue(
+		) | rpl::filter([](bool enabled) {
+			return (enabled != GetEnhancedBool("exclude_archived_unread"));
+		}) | rpl::on_next([=](bool enabled) {
+			SetEnhancedValue("exclude_archived_unread", enabled);
+			EnhancedSettings::Write();
+			Core::App().domain().notifyUnreadBadgeChanged();
 		}, container->lifetime());
 
 		AddSkip(container);

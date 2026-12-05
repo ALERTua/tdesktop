@@ -237,4 +237,7 @@ auto Entry::unreadStateChangeNotifier(bool required) {
 	});
 }
 
+// True for the archive folder and for each thread of an archived chat.
+[[nodiscard]] bool IsInArchive(not_null<const Entry*> entry);
+
 } // namespace Dialogs

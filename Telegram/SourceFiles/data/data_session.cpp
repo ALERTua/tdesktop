@@ -3694,11 +3694,11 @@ HistoryItem *Session::addNewMessage(
 }
 
 int Session::unreadBadge() const {
-	return computeUnreadBadge(_chatsList.unreadState());
+	return computeUnreadBadge(unreadBadgeState());
 }
 
 int Session::unreadWithMentionsBadge() const {
-	auto state = _chatsList.unreadState();
+	auto state = unreadBadgeState();
 	if (state.mentions) {
 		state.messages -= state.mentions;
 	}
@@ -3706,29 +3706,47 @@ int Session::unreadWithMentionsBadge() const {
 }
 
 bool Session::unreadBadgeMuted() const {
-	return computeUnreadBadgeMuted(_chatsList.unreadState());
+	return computeUnreadBadgeMuted(unreadBadgeState());
 }
 
 bool Session::unreadWithMentionsBadgeMuted() const {
-	const auto state = _chatsList.unreadState();
+	const auto state = unreadBadgeState();
 	return !state.mentions && computeUnreadBadgeMuted(state);
 }
 
 int Session::unreadBadgeIgnoreOne(Dialogs::Key key) const {
-	const auto remove = (key && key.entry()->inChatList())
-		? key.entry()->chatListUnreadState()
-		: Dialogs::UnreadState();
-	return computeUnreadBadge(_chatsList.unreadState() - remove);
+	return computeUnreadBadge(unreadBadgeStateIgnoreOne(key));
 }
 
 bool Session::unreadBadgeMutedIgnoreOne(Dialogs::Key key) const {
 	if (!Core::App().settings().includeMutedCounter()) {
 		return false;
 	}
-	const auto remove = (key && key.entry()->inChatList())
+	return computeUnreadBadgeMuted(unreadBadgeStateIgnoreOne(key));
+}
+
+Dialogs::UnreadState Session::unreadBadgeState() const {
+	auto result = _chatsList.unreadState();
+	if (GetEnhancedBool("exclude_archived_unread")) {
+		const auto archive = folderLoaded(Folder::kId);
+		if (archive && archive->inChatList()) {
+			result -= archive->chatListUnreadState();
+		}
+	}
+	return result;
+}
+
+Dialogs::UnreadState Session::unreadBadgeStateIgnoreOne(
+		Dialogs::Key key) const {
+	// An archived entry is already out of the total when the archive is
+	// excluded, so it must not be subtracted a second time.
+	const auto remove = (key
+		&& key.entry()->inChatList()
+		&& !(GetEnhancedBool("exclude_archived_unread")
+			&& Dialogs::IsInArchive(key.entry())))
 		? key.entry()->chatListUnreadState()
 		: Dialogs::UnreadState();
-	return computeUnreadBadgeMuted(_chatsList.unreadState() - remove);
+	return unreadBadgeState() - remove;
 }
 
 rpl::producer<> Session::unreadBadgeChanges() const {

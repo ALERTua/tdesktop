@@ -98,6 +98,14 @@ BadgesState BadgesForUnread(
 	};
 }
 
+bool IsInArchive(not_null<const Entry*> entry) {
+	const auto thread = entry->asThread();
+	const auto folder = thread
+		? thread->owningHistory()->folder()
+		: entry->asFolder();
+	return folder && (folder->id() == Data::Folder::kId);
+}
+
 Entry::Entry(not_null<Data::Session*> owner, Type type)
 : _owner(owner)
 , _flags((type == Type::History)
