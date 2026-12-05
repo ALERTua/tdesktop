@@ -229,6 +229,14 @@ jobs:
           path: ${{ env.LibrariesPath }}
           key: ${{ runner.OS }}-${{ matrix.arch }}-libs-${{ env.CACHE_KEY }}
 
+      # The 16 GB runner runs out of memory (C1060) in the Debug build.
+      - name: Configure pagefile.
+        uses: al-cheb/configure-pagefile-action@v1.5
+        with:
+          minimum-size: 16GB
+          maximum-size: 32GB
+          disk-root: "D:"
+
       - name: Telegram Desktop build.
         if: env.ONLY_CACHE == 'false'
         run: |
