@@ -328,6 +328,7 @@ namespace EnhancedSettings {
 		settings.insert(qsl("send_unformatted"), false);
 		settings.insert(qsl("who_reacted_top"), false);
 		settings.insert(qsl("exclude_archived_unread"), false);
+		settings.insert(qsl("hide_archived_unread"), false);
 
 		auto document = QJsonDocument();
 		document.setObject(settings);
@@ -386,6 +387,7 @@ namespace EnhancedSettings {
 		settings.insert(qsl("send_unformatted"), GetEnhancedBool("send_unformatted"));
 		settings.insert(qsl("who_reacted_top"), GetEnhancedBool("who_reacted_top"));
 		settings.insert(qsl("exclude_archived_unread"), GetEnhancedBool("exclude_archived_unread"));
+		settings.insert(qsl("hide_archived_unread"), GetEnhancedBool("hide_archived_unread"));
 
 		auto document = QJsonDocument();
 		document.setObject(settings);

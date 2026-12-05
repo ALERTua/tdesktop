@@ -33,6 +33,7 @@
   "lng_settings_hide_counter": "Hide online users counter",
   "lng_settings_hide_stories": "Hide Stories",
   "lng_settings_exclude_archived_unread": "Exclude archived chats from unread count",
+  "lng_settings_hide_archived_unread": "Hide unread counters in archive",
   "lng_settings_screen_shot_mode": "Screenshot Mode",
   "lng_settings_restart_hint": "WARNING: Changing options that are colored in red will take effect only after the app restarts.",
 

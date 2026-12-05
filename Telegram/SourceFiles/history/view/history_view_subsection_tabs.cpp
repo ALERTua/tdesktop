@@ -982,7 +982,7 @@ void SubsectionTabs::refreshSlice() {
 			if (!topic && !sublist) {
 				return Dialogs::BadgesState();
 			} else if (thread->chatListUnreadState().known) {
-				return thread->chatListBadgesState();
+				return Dialogs::DisplayedBadgesState(thread);
 			}
 			const auto i = ranges::find(_slice, thread, &Item::thread);
 			if (i != end(_slice)) {
@@ -991,7 +991,7 @@ void SubsectionTabs::refreshSlice() {
 				// glitch that way when we stop knowing it for a moment.
 				return i->badges;
 			}
-			return thread->chatListBadgesState();
+			return Dialogs::DisplayedBadgesState(thread);
 		}();
 		if (topic && badges.unreadCounter <= 0) {
 			// Don't show the small indicators for non-visited unread topics.

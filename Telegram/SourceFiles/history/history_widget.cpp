@@ -4914,7 +4914,8 @@ void HistoryWidget::unreadCountUpdated() {
 		});
 	} else {
 		const auto hideCounter = _history->isForum()
-			|| !_history->trackUnreadMessages();
+			|| !_history->trackUnreadMessages()
+			|| Dialogs::HideUnreadInArchive(_history);
 		_cornerButtons.updateJumpDownVisibility(hideCounter
 			? 0
 			: _history->amMonoforumAdmin()

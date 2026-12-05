@@ -34,7 +34,13 @@ https://github.com/TDesktop-x64/tdesktop/blob/dev/LEGAL
 #include "storage/localstorage.h"
 #include "data/data_session.h"
 #include "main/main_session.h"
+#include "main/main_account.h"
 #include "main/main_domain.h"
+#include "data/data_folder.h"
+#include "data/data_forum.h"
+#include "dialogs/dialogs_main_list.h"
+#include "dialogs/dialogs_indexed_list.h"
+#include "dialogs/dialogs_row.h"
 #include "layout/layout_item_base.h"
 #include "facades.h"
 #include "styles/style_settings.h"
@@ -42,6 +48,32 @@ https://github.com/TDesktop-x64/tdesktop/blob/dev/LEGAL
 #include "api/api_blocked_peers.h"
 
 namespace Settings {
+	namespace {
+
+		// The chat list caches painted rows, so each archived entry
+		// needs an update to repaint without its unread counter.
+		void RepaintArchivedChats() {
+			for (const auto &[index, account] : Core::App().domain().accounts()) {
+				const auto session = account->maybeSession();
+				const auto archive = session
+					? session->data().folderLoaded(Data::Folder::kId)
+					: nullptr;
+				if (!archive) {
+					continue;
+				}
+				archive->updateChatListEntry();
+				for (const auto &row : *archive->chatsList()->indexed()) {
+					row->entry()->updateChatListEntry();
+					if (const auto forum = row->entry()->asForum()) {
+						for (const auto &topic : *forum->topicsList()->indexed()) {
+							topic->entry()->updateChatListEntry();
+						}
+					}
+				}
+			}
+		}
+
+	} // namespace
 
 	void Enhanced::SetupEnhancedNetwork(not_null<Ui::VerticalLayout *> container) {
 		const auto wrap = container->add(
@@ -625,6 +657,22 @@ namespace Settings {
 			SetEnhancedValue("exclude_archived_unread", enabled);
 			EnhancedSettings::Write();
 			Core::App().domain().notifyUnreadBadgeChanged();
+		}, container->lifetime());
+
+		AddButtonWithIcon(
+				container,
+				tr::lng_settings_hide_archived_unread(),
+				st::settingsButtonNoIcon
+		)->toggleOn(
+				rpl::single(GetEnhancedBool("hide_archived_unread"))
+		)->toggledValue(
+		) | rpl::filter([](bool enabled) {
+			return (enabled != GetEnhancedBool("hide_archived_unread"));
+		}) | rpl::on_next([=](bool enabled) {
+			SetEnhancedValue("hide_archived_unread", enabled);
+			EnhancedSettings::Write();
+			Core::App().domain().notifyUnreadBadgeChanged();
+			RepaintArchivedChats();
 		}, container->lifetime());
 
 		AddSkip(container);

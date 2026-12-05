@@ -1170,7 +1170,7 @@ void RowPainter::Paint(
 	const auto thread = row->thread();
 	const auto sublist = row->sublist();
 	const auto peer = history ? history->peer.get() : nullptr;
-	const auto badgesState = entry->chatListBadgesState();
+	const auto badgesState = DisplayedBadgesState(entry);
 	entry->chatListPreloadData(); // Allow chat list message resolve.
 	const auto canonicalItem = entry->chatListMessage();
 	const auto item = history
@@ -1182,7 +1182,7 @@ void RowPainter::Paint(
 		}
 		if ((!peer
 				|| (!peer->displayAsForum() && !peer->amMonoforumAdmin()))
-			&& (!item || !badgesState.unread)) {
+			&& (!item || !entry->chatListBadgesState().unread)) {
 			// Draw item, if there are unread messages.
 			const auto draft = thread->owningHistory()->cloudDraft(
 				thread->topicRootId(),
@@ -1359,7 +1359,7 @@ void RowPainter::Paint(
 	previewOptions.searchLowerText = context.searchLowerText;
 
 	const auto badgesState = context.displayUnreadInfo
-		? entry->chatListBadgesState()
+		? DisplayedBadgesState(entry)
 		: BadgesState();
 	const auto displayPinnedIcon = false;
 

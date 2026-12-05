@@ -106,6 +106,19 @@ bool IsInArchive(not_null<const Entry*> entry) {
 	return folder && (folder->id() == Data::Folder::kId);
 }
 
+bool HideUnreadInArchive(not_null<const Entry*> entry) {
+	return GetEnhancedBool("hide_archived_unread") && IsInArchive(entry);
+}
+
+BadgesState DisplayedBadgesState(not_null<const Entry*> entry) {
+	auto result = entry->chatListBadgesState();
+	if (HideUnreadInArchive(entry)) {
+		result.unreadCounter = 0;
+		result.unread = false;
+	}
+	return result;
+}
+
 Entry::Entry(not_null<Data::Session*> owner, Type type)
 : _owner(owner)
 , _flags((type == Type::History)

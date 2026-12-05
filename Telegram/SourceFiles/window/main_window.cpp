@@ -1003,7 +1003,8 @@ void MainWindow::updateTitle() {
 		? tr::lng_saved_messages(tr::now)
 		: history->peer->name();
 	const auto wrapped = st::wrap_rtl(name);
-	const auto threadCounter = thread->chatListBadgesState().unreadCounter;
+	const auto threadCounter
+		= Dialogs::DisplayedBadgesState(thread).unreadCounter;
 	const auto primary = (threadCounter > 0)
 		? u"(%1) %2"_q.arg(threadCounter).arg(wrapped)
 		: wrapped;

@@ -91,7 +91,7 @@ QImage ArchiveUserpic(not_null<Data::Folder*> folder) {
 
 QImage UnreadBadge(not_null<PeerData*> peer) {
 	const auto history = peer->owner().history(peer->id);
-	const auto state = history->chatListBadgesState();
+	const auto state = Dialogs::DisplayedBadgesState(history);
 	if (!state.unread) {
 		return QImage();
 	}
