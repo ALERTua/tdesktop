@@ -3888,9 +3888,6 @@ void ChatWidget::handlePeerMigration() {
 
 void ChatWidget::refreshUnreadCountBadge(std::optional<int> count) {
 	if (count.has_value()) {
-		if (Dialogs::HideUnreadInArchive(_history)) {
-			count = 0;
-		}
 		_cornerButtons.updateJumpDownVisibility(count);
 	}
 }

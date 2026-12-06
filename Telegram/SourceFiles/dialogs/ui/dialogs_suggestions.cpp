@@ -357,7 +357,7 @@ bool RecentRow::refreshBadge() {
 			result = true;
 		}
 	}
-	const auto badges = DisplayedBadgesState(_history);
+	const auto badges = _history->chatListBadgesState();
 	const auto unread = badges.unread ? 1 : 0;
 	if (_counter != badges.unreadCounter || _unread != unread) {
 		_counter = badges.unreadCounter;
@@ -3756,7 +3756,7 @@ rpl::producer<TopPeersList> TopPeersContent(
 			}
 			const auto self = user && user->isSelf();
 			const auto history = peer->owner().history(peer);
-			const auto badges = DisplayedBadgesState(history);
+			const auto badges = history->chatListBadgesState();
 			entries.push_back({
 				.id = peer->id.value,
 				.name = (self
@@ -3853,7 +3853,7 @@ rpl::producer<TopPeersList> TopPeersContent(
 			auto changed = false;
 			auto &entries = state->data.entries;
 			for (const auto &[peer, data] : state->indices) {
-				const auto badges = DisplayedBadgesState(data.history);
+				const auto badges = data.history->chatListBadgesState();
 				auto &entry = entries[data.index];
 				if (entry.badge != badges.unreadCounter
 					|| entry.unread != badges.unread) {

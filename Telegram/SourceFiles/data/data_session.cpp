@@ -64,6 +64,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_user.h"
 #include "data/data_web_page.h"
 #include "dialogs/dialogs_entry.h"
+#include "dialogs/dialogs_indexed_list.h"
 #include "dialogs/dialogs_row.h"
 #include "export/view/export_view_panel_controller.h"
 #include "export/export_manager.h"
@@ -399,6 +400,20 @@ Session::Session(not_null<Main::Session*> session)
 
 	_chatsList.unreadStateChanges(
 	) | rpl::on_next([=] {
+		notifyUnreadBadgeChanged();
+	}, _lifetime);
+
+	rpl::merge(
+		_chatsFilters->changed(),
+		_chatListEntryRefreshes.events(
+		) | rpl::filter([](const ChatListEntryRefresh &event) {
+			return event.filterId
+				&& event.existenceChanged
+				&& Dialogs::IsInArchive(event.key.entry());
+		}) | rpl::to_empty
+	) | rpl::filter([] {
+		return GetEnhancedBool("exclude_archive_unread");
+	}) | rpl::on_next([=] {
 		notifyUnreadBadgeChanged();
 	}, _lifetime);
 
@@ -3727,26 +3742,42 @@ bool Session::unreadBadgeMutedIgnoreOne(Dialogs::Key key) const {
 
 Dialogs::UnreadState Session::unreadBadgeState() const {
 	auto result = _chatsList.unreadState();
-	if (GetEnhancedBool("exclude_archived_unread")) {
-		const auto archive = folderLoaded(Folder::kId);
-		if (archive && archive->inChatList()) {
-			result -= archive->chatListUnreadState();
-		}
+	if (GetEnhancedBool("exclude_archive_unread")) {
+		result -= archiveOnlyUnreadState();
 	}
 	return result;
 }
 
 Dialogs::UnreadState Session::unreadBadgeStateIgnoreOne(
 		Dialogs::Key key) const {
-	// An archived entry is already out of the total when the archive is
-	// excluded, so it must not be subtracted a second time.
 	const auto remove = (key
 		&& key.entry()->inChatList()
-		&& !(GetEnhancedBool("exclude_archived_unread")
-			&& Dialogs::IsInArchive(key.entry())))
+		&& !(GetEnhancedBool("exclude_archive_unread")
+			&& Dialogs::IsOnlyInArchive(key.entry())))
 		? key.entry()->chatListUnreadState()
 		: Dialogs::UnreadState();
 	return unreadBadgeState() - remove;
+}
+
+Dialogs::UnreadState Session::archiveOnlyUnreadState() const {
+	const auto archive = folderLoaded(Folder::kId);
+	if (!archive || !archive->inChatList()) {
+		return {};
+	}
+	auto result = archive->chatListUnreadState();
+	for (const auto &row : *archive->chatsList()->indexed()) {
+		const auto entry = row->entry();
+		if (Dialogs::IsOnlyInArchive(entry)) {
+			continue;
+		}
+		auto state = entry->chatListUnreadState();
+		// The main list counts the archive as all muted.
+		state.messagesMuted = state.messages;
+		state.chatsMuted = state.chats;
+		state.marksMuted = state.marks;
+		result -= state;
+	}
+	return result;
 }
 
 rpl::producer<> Session::unreadBadgeChanges() const {

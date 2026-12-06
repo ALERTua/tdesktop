@@ -1067,6 +1067,7 @@ private:
 	[[nodiscard]] Dialogs::UnreadState unreadBadgeState() const;
 	[[nodiscard]] Dialogs::UnreadState unreadBadgeStateIgnoreOne(
 		Dialogs::Key key) const;
+	[[nodiscard]] Dialogs::UnreadState archiveOnlyUnreadState() const;
 
 	void applyDialog(Folder *requestFolder, const MTPDdialog &data);
 	void applyDialog(

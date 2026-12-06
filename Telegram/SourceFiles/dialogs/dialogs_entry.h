@@ -237,15 +237,9 @@ auto Entry::unreadStateChangeNotifier(bool required) {
 	});
 }
 
-// True for the archive folder and for each thread of an archived chat.
 [[nodiscard]] bool IsInArchive(not_null<const Entry*> entry);
-
-// True when the "hide_archived_unread" option hides the counter of entry.
+[[nodiscard]] bool IsOnlyInArchive(not_null<const Entry*> entry);
 [[nodiscard]] bool HideUnreadInArchive(not_null<const Entry*> entry);
-
-// Badges to paint: chatListBadgesState() without the unread counter and
-// the unread dot when HideUnreadInArchive(entry) is true. Logic that needs
-// the real unread state must keep calling chatListBadgesState().
 [[nodiscard]] BadgesState DisplayedBadgesState(not_null<const Entry*> entry);
 
 } // namespace Dialogs

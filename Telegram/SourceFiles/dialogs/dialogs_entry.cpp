@@ -106,8 +106,25 @@ bool IsInArchive(not_null<const Entry*> entry) {
 	return folder && (folder->id() == Data::Folder::kId);
 }
 
+bool IsOnlyInArchive(not_null<const Entry*> entry) {
+	const auto thread = entry->asThread();
+	if (!thread || !IsInArchive(entry)) {
+		return false;
+	}
+	const auto history = thread->owningHistory();
+	for (const auto &filter : entry->owner().chatsFilters().list()) {
+		if (filter.id() && history->inChatList(filter.id())) {
+			return false;
+		}
+	}
+	return true;
+}
+
 bool HideUnreadInArchive(not_null<const Entry*> entry) {
-	return GetEnhancedBool("hide_archived_unread") && IsInArchive(entry);
+	const auto folder = entry->asFolder();
+	return folder
+		&& (folder->id() == Data::Folder::kId)
+		&& GetEnhancedBool("hide_archive_unread");
 }
 
 BadgesState DisplayedBadgesState(not_null<const Entry*> entry) {

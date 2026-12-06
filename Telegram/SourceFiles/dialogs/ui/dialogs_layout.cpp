@@ -1182,7 +1182,7 @@ void RowPainter::Paint(
 		}
 		if ((!peer
 				|| (!peer->displayAsForum() && !peer->amMonoforumAdmin()))
-			&& (!item || !entry->chatListBadgesState().unread)) {
+			&& (!item || !badgesState.unread)) {
 			// Draw item, if there are unread messages.
 			const auto draft = thread->owningHistory()->cloudDraft(
 				thread->topicRootId(),
@@ -1359,7 +1359,7 @@ void RowPainter::Paint(
 	previewOptions.searchLowerText = context.searchLowerText;
 
 	const auto badgesState = context.displayUnreadInfo
-		? DisplayedBadgesState(entry)
+		? entry->chatListBadgesState()
 		: BadgesState();
 	const auto displayPinnedIcon = false;
 

@@ -37,10 +37,6 @@ https://github.com/TDesktop-x64/tdesktop/blob/dev/LEGAL
 #include "main/main_account.h"
 #include "main/main_domain.h"
 #include "data/data_folder.h"
-#include "data/data_forum.h"
-#include "dialogs/dialogs_main_list.h"
-#include "dialogs/dialogs_indexed_list.h"
-#include "dialogs/dialogs_row.h"
 #include "layout/layout_item_base.h"
 #include "facades.h"
 #include "styles/style_settings.h"
@@ -50,25 +46,15 @@ https://github.com/TDesktop-x64/tdesktop/blob/dev/LEGAL
 namespace Settings {
 	namespace {
 
-		// The chat list caches painted rows, so each archived entry
-		// needs an update to repaint without its unread counter.
-		void RepaintArchivedChats() {
+		// The chat list caches painted rows.
+		void RepaintArchive() {
 			for (const auto &[index, account] : Core::App().domain().accounts()) {
 				const auto session = account->maybeSession();
 				const auto archive = session
 					? session->data().folderLoaded(Data::Folder::kId)
 					: nullptr;
-				if (!archive) {
-					continue;
-				}
-				archive->updateChatListEntry();
-				for (const auto &row : *archive->chatsList()->indexed()) {
-					row->entry()->updateChatListEntry();
-					if (const auto forum = row->entry()->asForum()) {
-						for (const auto &topic : *forum->topicsList()->indexed()) {
-							topic->entry()->updateChatListEntry();
-						}
-					}
+				if (archive) {
+					archive->updateChatListEntry();
 				}
 			}
 		}
@@ -646,33 +632,33 @@ namespace Settings {
 
 		AddButtonWithIcon(
 				container,
-				tr::lng_settings_exclude_archived_unread(),
+				tr::lng_settings_exclude_archive_unread(),
 				st::settingsButtonNoIcon
 		)->toggleOn(
-				rpl::single(GetEnhancedBool("exclude_archived_unread"))
+				rpl::single(GetEnhancedBool("exclude_archive_unread"))
 		)->toggledValue(
 		) | rpl::filter([](bool enabled) {
-			return (enabled != GetEnhancedBool("exclude_archived_unread"));
+			return (enabled != GetEnhancedBool("exclude_archive_unread"));
 		}) | rpl::on_next([=](bool enabled) {
-			SetEnhancedValue("exclude_archived_unread", enabled);
+			SetEnhancedValue("exclude_archive_unread", enabled);
 			EnhancedSettings::Write();
 			Core::App().domain().notifyUnreadBadgeChanged();
 		}, container->lifetime());
 
 		AddButtonWithIcon(
 				container,
-				tr::lng_settings_hide_archived_unread(),
+				tr::lng_settings_hide_archive_unread(),
 				st::settingsButtonNoIcon
 		)->toggleOn(
-				rpl::single(GetEnhancedBool("hide_archived_unread"))
+				rpl::single(GetEnhancedBool("hide_archive_unread"))
 		)->toggledValue(
 		) | rpl::filter([](bool enabled) {
-			return (enabled != GetEnhancedBool("hide_archived_unread"));
+			return (enabled != GetEnhancedBool("hide_archive_unread"));
 		}) | rpl::on_next([=](bool enabled) {
-			SetEnhancedValue("hide_archived_unread", enabled);
+			SetEnhancedValue("hide_archive_unread", enabled);
 			EnhancedSettings::Write();
 			Core::App().domain().notifyUnreadBadgeChanged();
-			RepaintArchivedChats();
+			RepaintArchive();
 		}, container->lifetime());
 
 		AddSkip(container);
